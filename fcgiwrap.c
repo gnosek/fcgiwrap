@@ -626,6 +626,8 @@ static void fcgiwrap_main(void)
 	signal(SIGCHLD, SIG_IGN);
 	signal(SIGPIPE, SIG_IGN);
 
+	char buf[FCGI_BUF_SIZE];
+
 	// Use sigaction for SIGINT so we can avoid SA_RESTART and actually react
 	a.sa_handler = sigint_handler;
 	a.sa_flags = 0;
@@ -637,6 +639,9 @@ static void fcgiwrap_main(void)
 
 	while (FCGI_Accept() >= 0 && !sigint_received) {
 		handle_fcgi_request();
+		while (FCGI_fread(buf, 1, sizeof(buf), FCGI_stdin) > 0) {
+			/* keep draining the request */
+		}
 	}
 }
 
